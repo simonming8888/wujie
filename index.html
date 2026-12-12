@@ -2,8 +2,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#f6f6f4,#dce5eb);color:#0b0b0d;min-height:100dvh}
 .wrap{max-width:480px;margin:auto;padding:20px 16px 14px}
-.top{display:flex;justify-content:space-between;align-items:flex-start}.logo{font-size:38px;font-weight:800;letter-spacing:.08em}.slogan{margin-top:5px;color:#555;font-size:14px}
-.btns{display:flex;gap:8px}.gear{border:0;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.logo{font-size:38px;font-weight:800;letter-spacing:.08em}.slogan{margin-top:5px;color:#555;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.gear{border:0;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.06)}
 .card{margin-top:16px;background:rgba(255,255,255,.65);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);border-radius:24px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.08)}
 #log{height:66dvh;overflow:auto}
 .msg{margin:10px 0;padding:12px 14px;border-radius:18px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
@@ -22,15 +22,36 @@ label{display:block;font-size:13px;color:#666;margin:14px 2px 6px}
 .del{float:right;border:0;background:#f3f3f3;border-radius:999px;padding:6px 10px}
 .ctx{border:1px solid #eee;border-radius:14px;padding:10px;margin-top:10px}.ctx textarea{border:0;padding:4px;font-size:15px}
 .add{width:100%;margin-top:12px;border:1px dashed #ccc;background:#fff;border-radius:14px;padding:13px;font-weight:700}
+.ob{margin-top:12px;padding:16px}.ob[hidden]{display:none}
+.ob-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ob-title,.ob-dlg-title{margin:0;font-size:18px;font-weight:800}
+.ob-sub{margin:4px 0 0;color:#555;font-size:13px;line-height:1.45}
+.ob-hide{float:none;flex-shrink:0;cursor:pointer;font-size:12px;color:#333}
+.ob-steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.ob-step{background:#f6f6f4;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5}
+.ob-step strong{display:block;font-size:14px;margin-bottom:2px;color:#0b0b0d}
+.ob-step span{color:#444}
+.ob-cta{margin-top:12px;padding:12px;font-size:15px;cursor:pointer}
+dialog.guide-dlg{border:0;border-radius:24px;padding:22px 18px 24px;width:min(460px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:#fff;color:#0b0b0d;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+dialog.guide-dlg:modal{overscroll-behavior:contain}
+dialog.guide-dlg::backdrop{background:rgba(0,0,0,.35);overflow:hidden;overscroll-behavior:contain}
 </style></head><body><div class="wrap">
-<div class="top"><div><div class="logo">无界</div><div class="slogan">让知识再无壁垒，AI 无国界</div></div><div class="btns"><button class="gear" id="newChat">新对话</button><button class="gear" id="openCtx">上下文</button><button class="gear" id="open">账号</button></div></div>
+<div class="top"><div><div class="logo">无界</div><div class="slogan">让知识再无壁垒，AI 无国界</div></div><div class="btns"><button type="button" class="gear" id="newChat">新对话</button><button type="button" class="gear" id="openCtx">上下文</button><button type="button" class="gear" id="open">账号</button><button type="button" class="gear" id="openGuide">Guide</button></div></div>
+<section id="onboard" class="card ob" aria-labelledby="obTitle" hidden>
+  <div class="ob-head">
+    <div><h2 id="obTitle" class="ob-title">Quick Start · 新手引导</h2><p class="ob-sub" lang="en">3 steps to connect AI accounts &amp; chat without limits</p></div>
+    <button type="button" class="del ob-hide" id="hideOnboard" aria-label="Hide onboarding guide">Hide</button>
+  </div>
+  <ol id="onboardSteps" class="ob-steps"></ol>
+  <button type="button" class="save ob-cta" id="onboardAdd">Add First Account · 添加首个账号</button>
+</section>
 <div class="card"><div id="log"></div>
 <div class="row"><textarea id="msg" rows="2" placeholder="说点什么"></textarea><button class="send" id="send">发送</button></div></div>
 <div class="note">集合全球 AI · 登录你的 AI 账号 · 额度用完自动切换 · 聊天保留</div></div>
 
 <div class="sheet" id="sheet"><div class="panel"><h2>AI 账号</h2><p>添加多个 AI 账号。当前账号额度用完或失败，自动切下一个，聊天保留。</p>
 <h3 style="margin:16px 0 4px">已添加账号</h3><div id="accounts"></div><h3 style="margin:20px 0 4px">添加新账号</h3>
-<label>供应商</label><select id="provider"><option value="nvidia">NVIDIA NIM 免费</option><option value="openrouter">OpenRouter 免费</option><option value="groq">Groq 免费</option><option value="gemini">Gemini 免费</option><option value="cerebras">Cerebras 免费</option><option value="sambanova">SambaNova 免费</option><option value="mistral">Mistral 免费</option><option value="deepseek">DeepSeek</option><option value="siliconflow">SiliconFlow</option><option value="huggingface">Hugging Face</option><option value="cohere">Cohere</option><option value="kilo">Kilo 免费</option><option value="llm7">LLM7 免费</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select>
+<label>供应商</label><select id="provider"><option value="nvidia">NVIDIA NIM 免费</option><option value="openrouter">OpenRouter 免费</option><option value="groq">Groq 免费</option><option value="gemini">Gemini 免费</option><option value="cerebras">Cerebras 免费</option><option value="sambanova">SambaNova 免费</option><option value="mistral">Mistral 免费</option><option value="deepseek">DeepSeek</option><option value="siliconflow">SiliconFlow</option><option value="huggingface">Hugging Face</option><option value="cohere">Cohere</option><option value="kilo">Kilo 免费</option><option value="llm7">LLM7 免费</option><option value="nebius">Nebius Token Factory</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select>
 <div id="guide" style="background:#f6f6f4;border-radius:14px;padding:12px;margin-top:14px;font-size:14px;line-height:1.6"></div><label>API Key</label><input id="key" type="password" placeholder="自己填">
 <label>模型</label><input id="model" value="gpt-4o-mini">
 <button class="add" id="addAcct">添加账号</button>
@@ -41,16 +62,39 @@ label{display:block;font-size:13px;color:#666;margin:14px 2px 6px}
 <button class="add" id="addCtx">添加一条</button>
 <button class="save" id="closeCtx">保存</button></div></div>
 
+<dialog id="guideDialog" class="guide-dlg" closedby="any" aria-labelledby="guideTitle">
+  <h1 id="guideTitle" class="ob-dlg-title">Using Wujie · 使用指南</h1>
+  <p class="ob-sub" lang="en">Connect your own AI keys and switch seamlessly without losing context.</p>
+  <ol id="guideSteps" class="ob-steps"></ol>
+  <button type="button" class="add" id="guideAdd">Add AI Account · 添加账号</button>
+  <form method="dialog"><button type="submit" value="close" class="save" autofocus>Got it · 知道了</button></form>
+</dialog>
+
 <script>
 const $=id=>document.getElementById(id);
-const GUIDES={"nvidia": ["https://build.nvidia.com/settings/api-keys", "打开链接，登录 NVIDIA 账号，点 Generate API Key，复制 Key 粘贴到这里。"], "openrouter": ["https://openrouter.ai/keys", "打开链接，登录，点 Create Key，复制 Key。免费模型选 openrouter/free。"], "groq": ["https://console.groq.com/keys", "打开链接，登录，点 Create API Key，复制 Key。"], "gemini": ["https://aistudio.google.com/apikey", "打开链接，用 Google 账号登录，点 Create API key，复制 Key。"], "cerebras": ["https://cloud.cerebras.ai/", "打开链接，注册登录，在 API Keys 里创建 Key，复制。"], "sambanova": ["https://cloud.sambanova.ai/apis", "打开链接，注册登录，在 APIs 里创建 Key，复制。"], "mistral": ["https://console.mistral.ai/", "打开链接，注册登录，左侧 API Keys，创建 Key，复制。"], "deepseek": ["https://platform.deepseek.com/api_keys", "打开链接，注册登录，点创建 API Key，复制。"], "siliconflow": ["https://cloud.siliconflow.com/account/ak", "打开链接，注册登录，在 API 密钥里新建，复制。"], "huggingface": ["https://huggingface.co/settings/tokens", "打开链接，登录，点 Create new token，复制 Token。"], "cohere": ["https://dashboard.cohere.com/api-keys", "打开链接，注册登录，在 API Keys 里复制 Trial Key。"], "kilo": ["https://kilo.ai", "打开链接，注册登录，在设置里创建 API Key，复制。"], "llm7": ["https://dash.llm7.io/", "打开链接，注册登录，在控制台复制 API Key。"], "openai": ["https://platform.openai.com/api-keys", "打开链接，登录，点 Create new secret key，复制 Key。"], "anthropic": ["https://platform.claude.com/settings/keys", "打开链接，登录，点 Create Key，复制 Key。"]};function showGuide(){const g=GUIDES[$('provider').value];$('guide').innerHTML=g?('<b>怎么拿 Key</b><br>'+g[1]+'<br><a href="'+g[0]+'" target="_blank">打开官方页面</a>'):''}
-const BASES={nvidia:'https://integrate.api.nvidia.com/v1',openrouter:'https://openrouter.ai/api/v1',groq:'https://api.groq.com/openai/v1',gemini:'https://generativelanguage.googleapis.com/v1beta',cerebras:'https://api.cerebras.ai/v1',sambanova:'https://api.sambanova.ai/v1',mistral:'https://api.mistral.ai/v1',deepseek:'https://api.deepseek.com/v1',siliconflow:'https://api.siliconflow.com/v1',huggingface:'https://router.huggingface.co/v1',cohere:'https://api.cohere.com/compatibility/v1',kilo:'https://api.kilo.ai/api/gateway',llm7:'https://api.llm7.io/v1',openai:'https://api.openai.com/v1',anthropic:'https://api.anthropic.com/v1'};const MODELS={nvidia:'nvidia/nemotron-3-ultra-550b-a55b',openrouter:'openrouter/free',groq:'llama-3.3-70b-versatile',gemini:'gemini-3.1-flash-lite',cerebras:'gpt-oss-120b',sambanova:'Meta-Llama-3.3-70B-Instruct',mistral:'devstral-small-latest',deepseek:'deepseek-chat',siliconflow:'Qwen/Qwen3-32B',huggingface:'Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest',cohere:'command-a-plus-05-2026',kilo:'kilo-auto/free',llm7:'default',openai:'gpt-4o-mini',anthropic:'claude-sonnet-4-6'};
+const GUIDES={"nvidia": ["https://build.nvidia.com/settings/api-keys", "打开链接，登录 NVIDIA 账号，点 Generate API Key，复制 Key 粘贴到这里。"], "openrouter": ["https://openrouter.ai/keys", "打开链接，登录，点 Create Key，复制 Key。免费模型选 openrouter/free。"], "groq": ["https://console.groq.com/keys", "打开链接，登录，点 Create API Key，复制 Key。"], "gemini": ["https://aistudio.google.com/apikey", "打开链接，用 Google 账号登录，点 Create API key，复制 Key。"], "cerebras": ["https://cloud.cerebras.ai/", "打开链接，注册登录，在 API Keys 里创建 Key，复制。"], "sambanova": ["https://cloud.sambanova.ai/apis", "打开链接，注册登录，在 APIs 里创建 Key，复制。"], "mistral": ["https://console.mistral.ai/", "打开链接，注册登录，左侧 API Keys，创建 Key，复制。"], "deepseek": ["https://platform.deepseek.com/api_keys", "打开链接，注册登录，点创建 API Key，复制。"], "siliconflow": ["https://cloud.siliconflow.com/account/ak", "打开链接，注册登录，在 API 密钥里新建，复制。"], "huggingface": ["https://huggingface.co/settings/tokens", "打开链接，登录，点 Create new token，复制 Token。"], "cohere": ["https://dashboard.cohere.com/api-keys", "打开链接，注册登录，在 API Keys 里复制 Trial Key。"], "kilo": ["https://kilo.ai", "打开链接，注册登录，在设置里创建 API Key，复制。"], "llm7": ["https://dash.llm7.io/", "打开链接，注册登录，在控制台复制 API Key。"], "nebius": ["https://tokenfactory.nebius.com/project/api-keys", "打开链接，登录 Nebius Token Factory（需完成账单绑卡，支持优惠码兑换额度），点 Create API key 创建并复制。常用开源模型：meta-llama/Meta-Llama-3.1-70B-Instruct、Qwen/Qwen3.8-27B、deepseek-ai/DeepSeek-V4.1-Flash-1017。"], "openai": ["https://platform.openai.com/api-keys", "打开链接，登录，点 Create new secret key，复制 Key。"], "anthropic": ["https://platform.claude.com/settings/keys", "打开链接，登录，点 Create Key，复制 Key。"]};function showGuide(){const g=GUIDES[$('provider').value];$('guide').innerHTML=g?('<b>怎么拿 Key</b><br>'+g[1]+'<br><a href="'+g[0]+'" target="_blank">打开官方页面</a>'):''}
+const BASES={nvidia:'https://integrate.api.nvidia.com/v1',openrouter:'https://openrouter.ai/api/v1',groq:'https://api.groq.com/openai/v1',gemini:'https://generativelanguage.googleapis.com/v1beta',cerebras:'https://api.cerebras.ai/v1',sambanova:'https://api.sambanova.ai/v1',mistral:'https://api.mistral.ai/v1',deepseek:'https://api.deepseek.com/v1',siliconflow:'https://api.siliconflow.com/v1',huggingface:'https://router.huggingface.co/v1',cohere:'https://api.cohere.com/compatibility/v1',kilo:'https://api.kilo.ai/api/gateway',llm7:'https://api.llm7.io/v1',nebius:'https://api.tokenfactory.nebius.com/v1',openai:'https://api.openai.com/v1',anthropic:'https://api.anthropic.com/v1'};const MODELS={nvidia:'nvidia/nemotron-3-ultra-550b-a55b',openrouter:'openrouter/free',groq:'llama-3.3-70b-versatile',gemini:'gemini-3.1-flash-lite',cerebras:'gpt-oss-120b',sambanova:'Meta-Llama-3.3-70B-Instruct',mistral:'devstral-small-latest',deepseek:'deepseek-chat',siliconflow:'Qwen/Qwen3-32B',huggingface:'Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest',cohere:'command-a-plus-05-2026',kilo:'kilo-auto/free',llm7:'default',nebius:'meta-llama/Meta-Llama-3.1-70B-Instruct',openai:'gpt-4o-mini',anthropic:'claude-sonnet-4-6'};
 let accounts=JSON.parse(localStorage.getItem('wujie_accounts')||'[]');
 let history=JSON.parse(localStorage.getItem('wujie_history')||'[]');
 if(!history.length)history=[{role:'assistant',content:'你好，我是无界。点右上角账号，添加你的 AI，就可以开始。'}];
 function save(){localStorage.setItem('wujie_accounts',JSON.stringify(accounts));localStorage.setItem('wujie_history',JSON.stringify(history))}
 function render(){const log=$('log');log.innerHTML='';for(const m of history){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'me':'ai');d.textContent=m.content;log.appendChild(d)}log.scrollTop=1e9}
-function renderAccounts(){$('accounts').innerHTML=accounts.length?'':'<p>还没有账号，先添加一个。</p>';accounts.forEach((a,i)=>{const d=document.createElement('div');d.className='acct';d.innerHTML='<b>'+(i+1)+'. '+({openai:'◉ OpenAI',anthropic:'✳ Anthropic',gemini:'✦ Gemini'}[a.provider]||a.provider)+' · '+a.model+'</b><button class="del">删除</button><div style="color:#888;font-size:13px;margin-top:4px">Key ••••'+a.key.slice(-4)+'</div>';d.querySelector('.del').onclick=()=>{accounts.splice(i,1);save();renderAccounts()};$('accounts').appendChild(d)})}
+function renderAccounts(){$('accounts').innerHTML=accounts.length?'':'<p>还没有账号，先添加一个。</p>';accounts.forEach((a,i)=>{const d=document.createElement('div');d.className='acct';d.innerHTML='<b>'+(i+1)+'. '+({openai:'◉ OpenAI',anthropic:'✳ Anthropic',gemini:'✦ Gemini'}[a.provider]||a.provider)+' · '+a.model+'</b><button class="del">删除</button><div style="color:#888;font-size:13px;margin-top:4px">Key ••••'+a.key.slice(-4)+'</div>';d.querySelector('.del').onclick=()=>{accounts.splice(i,1);save();renderAccounts()};$('accounts').appendChild(d)});syncOnboard()}
+const ONBOARD_STEPS=[
+  ['1. Connect an AI Account · 选供应商填 Key','Tap 账号 (Accounts), pick a provider (many offer free tiers like NVIDIA, OpenRouter, Groq, or Gemini), open the built-in key guide link, paste your API key, and tap 添加账号.'],
+  ['2. Auto-Switch on Quota Limit · 多账号自动切换','Add 2+ accounts or providers. Your keys stay in localStorage; if the current account hits a rate limit or fails, Wujie automatically switches to the next one.'],
+  ['3. Context Memory · 上下文记忆','Tap 上下文 (Context) anytime to view, edit, add, or delete conversation turns. When Wujie switches AI accounts, your active context carries over automatically.']
+];
+let onboardDismissed=false;
+function renderGuideSteps(el){el.innerHTML='';for(const [title,body] of ONBOARD_STEPS){const li=document.createElement('li');li.className='ob-step';li.lang='en';const s=document.createElement('strong');s.textContent=title;const t=document.createElement('span');t.textContent=body;li.append(s,t);el.appendChild(li)}}
+function syncOnboard(){$('onboard').hidden=accounts.length>0||onboardDismissed}
+renderGuideSteps($('onboardSteps'));renderGuideSteps($('guideSteps'));
+$('hideOnboard').addEventListener('click',()=>{onboardDismissed=true;syncOnboard()});
+$('onboardAdd').addEventListener('click',()=>$('open').click());
+$('openGuide').addEventListener('click',()=>$('guideDialog').showModal());
+$('guideAdd').addEventListener('click',()=>{$('guideDialog').close();$('open').click()});
+$('guideDialog').addEventListener('close',()=>{$('guideDialog').returnValue=''});
+if(!('closedBy' in HTMLDialogElement.prototype)){const outside=(e,d)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};for(const d of document.querySelectorAll('dialog[closedby="any"]')){let pressedOutside=false;d.addEventListener('pointerdown',e=>{pressedOutside=outside(e,d)});d.addEventListener('pointerup',e=>{if(pressedOutside&&outside(e,d))d.close()})}}
 function renderCtx(){$('ctxList').innerHTML='';history.forEach((m,i)=>{const d=document.createElement('div');d.className='ctx';d.innerHTML='<b>'+(m.role==='user'?'我':'无界')+'</b><button class="del">删除</button>';const t=document.createElement('textarea');t.rows=3;t.value=m.content;t.onchange=()=>{history[i].content=t.value;save();render()};d.appendChild(t);d.querySelector('.del').onclick=()=>{history.splice(i,1);save();render();renderCtx()};$('ctxList').appendChild(d)})}
 $('newChat').onclick=()=>{history=[{role:'assistant',content:'新对话开始。'}];save();render()};
 $('open').onclick=()=>{renderAccounts();$('sheet').classList.add('open')};

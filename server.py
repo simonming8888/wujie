@@ -8,6 +8,10 @@ class H(BaseHTTPRequestHandler):
   if self.path in ('/','/index.html'):
    data=(ROOT/'index.html').read_bytes(); self.send_response(200); self.send_header('content-type','text/html; charset=utf-8'); self.send_header('content-length',str(len(data))); self.end_headers(); self.wfile.write(data)
   else: self.send_response(404); self.end_headers()
+ def do_HEAD(self):
+  if self.path in ('/','/index.html'):
+   data=(ROOT/'index.html').read_bytes(); self.send_response(200); self.send_header('content-type','text/html; charset=utf-8'); self.send_header('content-length',str(len(data))); self.end_headers()
+  else: self.send_response(404); self.end_headers()
  def do_POST(self):
   if self.path!='/api/chat': self.send_response(404); self.end_headers(); return
   try:
