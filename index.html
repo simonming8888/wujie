@@ -35,6 +35,14 @@ label{display:block;font-size:13px;color:#666;margin:14px 2px 6px}
 dialog.guide-dlg{border:0;border-radius:24px;padding:22px 18px 24px;width:min(460px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:#fff;color:#0b0b0d;box-shadow:0 24px 60px rgba(0,0,0,.18)}
 dialog.guide-dlg:modal{overscroll-behavior:contain}
 dialog.guide-dlg::backdrop{background:rgba(0,0,0,.35);overflow:hidden;overscroll-behavior:contain}
+.visually-hidden:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
+.sms-card{container-type:inline-size;display:flex;flex-direction:column;gap:12px}
+.sms-title{margin:0;font-size:18px;font-weight:800;color:#0b0b0d}
+.sms-sub{margin:4px 0 0;color:#555;font-size:13px;line-height:1.45}
+.sms-num{margin-top:6px;font-size:18px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#0b0b0d}
+.sms-btn{display:inline-flex;align-items:center;justify-content:center;min-block-size:44px;padding:10px 18px;border-radius:14px;background:#0b0b0d;color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0}
+.sms-btn:focus-visible{outline:3px solid #0b0b0d;outline-offset:3px}
+@container (min-width:360px){.sms-card{flex-direction:row;align-items:center;justify-content:space-between;gap:14px}}
 </style></head><body><div class="wrap">
 <div class="top"><div><div class="logo">无界</div><div class="slogan">让知识再无壁垒，AI 无国界</div></div><div class="btns"><button type="button" class="gear" id="newChat">新对话</button><button type="button" class="gear" id="openCtx">上下文</button><button type="button" class="gear" id="open">账号</button><button type="button" class="gear" id="openGuide">Guide</button></div></div>
 <section id="onboard" class="card ob" aria-labelledby="obTitle" hidden>
@@ -47,6 +55,14 @@ dialog.guide-dlg::backdrop{background:rgba(0,0,0,.35);overflow:hidden;overscroll
 </section>
 <div class="card"><div id="log"></div>
 <div class="row"><textarea id="msg" rows="2" placeholder="说点什么"></textarea><button class="send" id="send">发送</button></div></div>
+<article class="card sms-card" aria-labelledby="smsTitle" lang="en">
+  <div>
+    <h2 id="smsTitle" class="sms-title">Text Wujie · iMessage &amp; SMS</h2>
+    <p class="sms-sub">Message Wujie anytime for quick help, info &amp; web link.</p>
+    <div class="sms-num">+1 (205) 503-0508</div>
+  </div>
+  <a class="sms-btn" href="sms:+12055030508">Tap to Text<span class="visually-hidden"> Wujie at +1 (205) 503-0508</span></a>
+</article>
 <div class="note">集合全球 AI · 登录你的 AI 账号 · 额度用完自动切换 · 聊天保留</div></div>
 
 <div class="sheet" id="sheet"><div class="panel"><h2>AI 账号</h2><p>添加多个 AI 账号。当前账号额度用完或失败，自动切下一个，聊天保留。</p>
